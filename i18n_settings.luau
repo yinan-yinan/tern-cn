@@ -510,4 +510,181 @@ function M.format_enum(key, val)
 	return s
 end
 
+-- 中文同义词与口语别名分组（支持口语中文与英文术语双向匹配）
+M.synonym_groups = {
+	{ "窗格", "分屏", "面板", "板块", "功能块", "pane", "panes", "split", "splits", "block", "blocks" },
+	{ "标签", "标签页", "页签", "tab", "tabs" },
+	{ "快捷键", "热键", "键位", "按键", "绑定", "keybind", "keybinds", "hotkey", "hotkeys", "shortcut", "shortcuts", "keymap" },
+	{ "字体", "字形", "字重", "粗细", "行高", "字距", "font", "fonts", "typeface", "glyph" },
+	{ "字号", "大小", "缩放", "尺寸", "size", "scale", "zoom", "font_size" },
+	{ "主题", "配色", "暗黑", "深色", "浅色", "亮色", "夜间", "皮肤", "外观", "theme", "themes", "dark", "light", "color", "palette", "appearance" },
+	{ "终端", "命令行", "外壳", "shell", "terminal", "pty", "pwsh", "cmd" },
+	{ "代理", "网络", "联网", "网关", "远程", "主机", "云端", "proxy", "network", "gateway", "remote", "host", "hosts", "cloud", "ssh" },
+	{ "位置", "方向", "停靠", "布局", "排列", "放置", "侧边", "侧栏", "顶部", "底部", "水平", "垂直", "edge", "position", "layout", "dock", "vertical", "horizontal", "right", "below", "left" },
+	{ "透明", "不透明度", "模糊", "毛玻璃", "液态玻璃", "材质", "背景", "opacity", "blur", "glass", "material", "background" },
+	{ "光标", "指针", "鼠标", "闪烁", "拖尾", "cursor", "pointer", "mouse", "blink", "trail", "glide" },
+	{ "输入法", "中文输入", "ime" },
+	{ "剪贴板", "复制", "粘贴", "选区", "选中", "copy", "paste", "clipboard", "selection" },
+	{ "文件", "文件树", "编辑器", "保存", "自动保存", "file", "files", "file_tree", "editor", "save", "auto_save" },
+	{ "通知", "提示", "响铃", "声音", "静音", "notify", "notice", "bell", "quiet", "alert" },
+	{ "性能", "渲染", "帧率", "显卡", "抗锯齿", "垂直同步", "gpu", "fps", "vsync", "msaa", "render" },
+	{ "浏览器", "网页", "链接", "网址", "browser", "web", "link", "url" },
+	{ "插件", "扩展", "plugin", "plugins", "extension" },
+	{ "会话", "守护进程", "后台", "托盘", "session", "sessions", "daemon", "tray" },
+	{ "ai", "智能体", "助手", "模型", "语音", "agent", "agents", "carly", "omp", "mcp", "model", "voice" },
+	{ "关闭", "退出", "确认", "confirm", "close", "quit", "exit" },
+	{ "宽度", "高度", "间距", "边距", "内边距", "width", "height", "padding", "margin" },
+}
+
+local cat_labels = {}
+for _, c in ipairs(M.categories) do
+	cat_labels[c.id] = c.label
+end
+
+local synonym_map = {}
+for _, group in ipairs(M.synonym_groups) do
+	for _, raw_word in ipairs(group) do
+		local w = string.lower(raw_word)
+		local list = synonym_map[w]
+		if not list then
+			list = {}
+			synonym_map[w] = list
+		end
+		for _, other in ipairs(group) do
+			local ow = string.lower(other)
+			if ow ~= w then
+				table.insert(list, ow)
+			end
+		end
+	end
+end
+
+function M.tokenize_query(query)
+	if type(query) ~= "string" then
+		return {}
+	end
+	local normalized = string.gsub(query, "　", " ")
+	local tokens = {}
+	for tok in string.gmatch(normalized, "%S+") do
+		local low = string.lower(tok)
+		if low ~= "" then
+			table.insert(tokens, low)
+		end
+	end
+	return tokens
+end
+
+local function match_single_token(primary, secondary, tok)
+	if string.find(primary, tok, 1, true) then
+		return 100
+	end
+	if string.find(secondary, tok, 1, true) then
+		return 50
+	end
+	local syns = synonym_map[tok]
+	if syns then
+		local best = 0
+		for _, syn in ipairs(syns) do
+			if string.find(primary, syn, 1, true) then
+				if 30 > best then
+					best = 30
+				end
+			elseif string.find(secondary, syn, 1, true) then
+				if 15 > best then
+					best = 15
+				end
+			end
+		end
+		return best
+	end
+	return 0
+end
+
+function M.match_query(primary_text, secondary_text, tokens)
+	if not tokens or #tokens == 0 then
+		return 1
+	end
+	local primary = string.lower(primary_text or "")
+	local secondary = string.lower(secondary_text or "")
+	local total = 0
+
+	for _, tok in ipairs(tokens) do
+		local s = match_single_token(primary, secondary, tok)
+		if s == 0 and #tok >= 6 then
+			-- 兼容无空格拼接的中文短语（如“窗格位置”“字体大小”）：尝试拆成两个已知同义词
+			local split_best = 0
+			for cut = 3, #tok - 3 do
+				local left = string.sub(tok, 1, cut)
+				local right = string.sub(tok, cut + 1)
+				if synonym_map[left] and synonym_map[right] then
+					local sl = match_single_token(primary, secondary, left)
+					local sr = match_single_token(primary, secondary, right)
+					if sl > 0 and sr > 0 then
+						split_best = math.max(split_best, math.floor((sl + sr) / 2))
+					end
+				end
+			end
+			s = split_best
+		end
+		if s == 0 then
+			return 0
+		end
+		total += s
+	end
+
+	return total
+end
+
+function M.get_enum_search_text(key, meta, desc)
+	local parts = {}
+	local seen = {}
+	local function add(s)
+		if s and s ~= "" and not seen[s] then
+			seen[s] = true
+			table.insert(parts, s)
+		end
+	end
+	if meta and meta.enums then
+		for ek, ev in pairs(meta.enums) do
+			add(tostring(ek))
+			add(tostring(ev))
+		end
+	end
+	if desc and desc.enum then
+		for _, opt in ipairs(desc.enum) do
+			local raw = tostring(opt)
+			add(raw)
+			add(M.format_enum(key, opt))
+		end
+	end
+	return table.concat(parts, " ")
+end
+
+function M.match_setting(key, meta, desc, tokens)
+	if not tokens or #tokens == 0 then
+		return 1
+	end
+	local key_low = string.lower(key)
+	local key_words = string.gsub(key_low, "[%._%-]+", " ")
+	local cat_lbl = (meta and meta.cat and cat_labels[meta.cat]) or ""
+	local primary = table.concat({
+		key_low,
+		key_words,
+		(meta and meta.title) or "",
+	}, "\n")
+	local doc_str = (desc and desc.doc) or ""
+	local enum_str = M.get_enum_search_text(key, meta, desc)
+	local secondary = table.concat({
+		(meta and meta.desc) or "",
+		doc_str,
+		enum_str,
+		cat_lbl,
+	}, "\n")
+	local score = M.match_query(primary, secondary, tokens)
+	if score > 0 and #tokens == 1 and key_low == tokens[1] then
+		score += 40
+	end
+	return score
+end
+
 return M
