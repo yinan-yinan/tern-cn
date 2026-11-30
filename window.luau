@@ -15,6 +15,7 @@ end
 
 local i18n_settings = load_module("i18n_settings")
 local i18n_actions = load_module("i18n_actions")
+local plugin_updater = load_module("plugin_updater")
 
 local PAGE_SIZE = 20
 local KV_OVERRIDE_KEY = "override_preferences"
@@ -30,7 +31,7 @@ local bypass_override = false
 
 local state = {
 	pane = nil,
-	tab = "settings", -- "settings" | "keybinds"
+	tab = "settings", -- "settings" | "keybinds" | "plugins"
 	category = "general",
 	search = "",
 	modified_only = false,
@@ -816,6 +817,8 @@ local function build_view(cx)
 	local data = collect_settings(cx)
 	local override_on = is_override_enabled()
 	local in_keybinds = state.tab == "keybinds"
+	local in_plugins = state.tab == "plugins"
+	local upd_count = plugin_updater.get_update_count()
 
 	local active_query = in_keybinds and state.keybind_search or state.search
 	local search_act = in_keybinds and "kb_search" or "search"
@@ -852,7 +855,7 @@ local function build_view(cx)
 	for _, c in ipairs(i18n_settings.categories) do
 		local cnt = data.cat_counts[c.id] or 0
 		if c.id ~= "other" or cnt > 0 then
-			local active = (not in_keybinds) and (not data.has_query) and (state.category == c.id)
+			local active = (not in_keybinds) and (not in_plugins) and (not data.has_query) and (state.category == c.id)
 			table.insert(
 				nav_items,
 				ui.el("button", {
@@ -875,6 +878,20 @@ local function build_view(cx)
 		}, {
 			ui.el("span", { class = "zhcn-nav-lbl", text = "快捷键管理" }),
 		})
+	)
+
+	local upd_nav_children = {
+		ui.el("span", { class = "zhcn-nav-lbl", text = "插件更新" }),
+	}
+	if upd_count > 0 then
+		table.insert(upd_nav_children, ui.el("span", { class = "zhcn-nav-badge", text = tostring(upd_count) }))
+	end
+	table.insert(
+		nav_items,
+		ui.el("button", {
+			class = in_plugins and "zhcn-nav-row on" or "zhcn-nav-row",
+			actions = { click = "tab:plugins" },
+		}, upd_nav_children)
 	)
 
 	-- 侧栏底部紧凑次要工具区
@@ -921,6 +938,9 @@ local function build_view(cx)
 	local head_title, head_desc, body_children, dd_rendered
 	if in_keybinds then
 		head_title, head_desc, body_children = build_keybinds_content(cx)
+		dd_rendered = false
+	elseif in_plugins then
+		head_title, head_desc, body_children = plugin_updater.build_updater_content(cx)
 		dd_rendered = false
 	else
 		head_title, head_desc, body_children, dd_rendered = build_settings_content(cx, data)
@@ -972,8 +992,27 @@ local function close_panel(cx)
 	end
 end
 
+-- 若插件热重载导致内存中的 state.pane 丢失，自动从 cx.canvas:list() 找回已打开的中文设置中心标签页
+local function adopt_existing_pane(cx)
+	if state.pane ~= nil or not cx then
+		return
+	end
+	local ok, list = pcall(function()
+		return cx.canvas:list()
+	end)
+	if ok and type(list) == "table" then
+		for _, info in ipairs(list) do
+			if info and info.pane and info.title == "中文设置中心" then
+				state.pane = info.pane
+				return
+			end
+		end
+	end
+end
+
 local function refresh_canvas(cx, opts)
 	ensure_desc_warm(cx)
+	adopt_existing_pane(cx)
 	local view = build_view(cx)
 	local focus_existing = opts and opts.focus == true
 
@@ -1014,6 +1053,19 @@ local function refresh_canvas(cx, opts)
 	end
 	cx:toast("error", "无法打开中文设置中心", tostring(err))
 	return false
+end
+
+-- 仅当设置中心标签页处于打开状态时原地刷新，绝不在后台静默检查时主动弹出新标签
+local function refresh_if_open(cx)
+	if not cx or state.pane == nil then
+		return
+	end
+	local ok_get, existing = pcall(function()
+		return cx.canvas:get(state.pane)
+	end)
+	if ok_get and existing then
+		refresh_canvas(cx)
+	end
 end
 
 local function open_native_preferences(cx)
@@ -1225,9 +1277,14 @@ tern.on("pane_closed", function(ev)
 	end
 end)
 
--- 处理 Canvas 内所有交互事件
+-- 处理 Canvas 内所有交互事件（热重载后自动重新接管已打开的本插件标签页）
 tern.on("canvas_action", function(ev, cx)
-	if not state.pane or ev.pane ~= state.pane then
+	if not ev or not ev.pane then
+		return false
+	end
+	if state.pane == nil then
+		state.pane = ev.pane
+	elseif ev.pane ~= state.pane then
 		return false
 	end
 	local act = ev.act or ""
@@ -1285,6 +1342,19 @@ tern.on("canvas_action", function(ev, cx)
 		state.page = 1
 		refresh_canvas(cx)
 		return true
+	elseif act == "tab:plugins" then
+		state.tab = "plugins"
+		refresh_canvas(cx)
+		if not plugin_updater.has_items() and not plugin_updater.is_checking() then
+			plugin_updater.check_updates(cx, {
+				force = true,
+				silent = false,
+				on_change = refresh_if_open,
+			})
+		end
+		return true
+	elseif string.sub(act, 1, 4) == "upd_" then
+		return plugin_updater.handle_action(act, cx, refresh_if_open)
 	elseif act == "open_native_prefs" then
 		open_native_preferences(cx)
 		return true
@@ -1538,6 +1608,22 @@ tern.command({
 })
 
 tern.command({
+	id = "check_plugin_updates",
+	title = "检查 Tern 插件更新",
+	group = "中文界面",
+	run = function(cx)
+		state.tab = "plugins"
+		state.open_dropdown = nil
+		refresh_canvas(cx, { focus = true })
+		plugin_updater.check_updates(cx, {
+			force = true,
+			silent = false,
+			on_change = refresh_if_open,
+		})
+	end,
+})
+
+tern.command({
 	id = "toggle_override",
 	title = "切换中文设置接管 (Ctrl+,)",
 	group = "中文界面",
@@ -1607,4 +1693,13 @@ tern.override("preferences", function(cx)
 	state.open_dropdown = nil
 	refresh_canvas(cx, { focus = true })
 	return true
+end)
+
+-- 窗口启动 5 秒后按冷却策略在后台静默检查插件更新（不阻塞启动，绝不未经确认自动更新）
+tern.on("window_start", function()
+	tern.timer(5000, function(ncx)
+		if ncx then
+			plugin_updater.maybe_auto_check(ncx, refresh_if_open)
+		end
+	end)
 end)

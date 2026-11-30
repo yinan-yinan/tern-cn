@@ -7,7 +7,8 @@
 | 文件 | 职责 |
 | :--- | :--- |
 | `plugin.toml` | 插件元数据清单（`id = "tern-cn"`、版本号、描述），声明入口脚本 `window = "window.luau"` 与样式 `styles = ["style.css"]`。 |
-| `window.luau` | 窗口级 Luau 主入口：加载词典模块；构建交互式「中文设置中心」与「快捷键管理」Canvas 面板（含分类导航、搜索、分页、延迟预热 `cx.settings:describe` 缓存、实时写入 `settings.json`）；注册「中文菜单」快捷命令与全部内置动作的中文命令面板入口；通过 `tern.override("preferences", ...)` 实现可选接管 `Ctrl+,`。 |
+| `window.luau` | 窗口级 Luau 主入口：加载词典与更新器模块；构建交互式「中文设置中心」「快捷键管理」与「插件更新」Canvas 面板（含分类导航、搜索、分页、延迟预热 `cx.settings:describe` 缓存、热重载自动重接管、实时写入 `settings.json`）；注册「中文菜单」「检查 Tern 插件更新」与全部内置动作的中文命令面板入口；通过 `tern.override("preferences", ...)` 实现可选接管 `Ctrl+,`。 |
+| `plugin_updater.luau` | 插件更新模块：全异步扫描已安装/链接 Tern 插件，基于 `git ls-remote` 与 `raw.githubusercontent.com` / `HEAD.atom` 防限流检测更新，支持可选代理透传、启动延迟静默检查、选择性/批量更新及本地开发链接保护。 |
 | `i18n_actions.luau` | 内置动作汉化词典：定义 `M.groups`（9 个功能分组）、`M.actions`（内置 action ID → 分组与中文译名）、`M.palette_commands`（高频命令面板条目）及 `M.get_action_info()` 回退查询。 |
 | `i18n_settings.luau` | 设置项汉化词典：定义 `M.categories`（12 个设置分类）、`M.common_enums`（通用枚举值译名）、`M.items`（设置键 → 分类、中文标题、说明与专属 `enums`），以及 `M.get_meta()`（按前缀自动归类未收录键）和 `M.format_enum()`。 |
 | `style.css` | 原生界面 CSS 汉化层：通过嵌套 CSS 伪元素替换原生设置弹窗（侧栏与 14 个设置页的标题、说明、分节脚注 `.pf-fn > p`、分段按钮、操作按钮）、命令面板页签/底栏、标签栏按钮与远程主机作用域切换文案。 |
