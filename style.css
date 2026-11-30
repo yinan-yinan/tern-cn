@@ -3,6 +3,7 @@
  * - 性能优化：收窄 :has() 与直接子代选择器作用域、合并公共排版规则，并跳过快捷键列表 (.pf-key) 无效匹配
  * - 全面适配 Tern 0.9.33–0.9.39+：修复 0.9.39 新增 .pf-lbl > .h { max-width: 60ch } 与 font-size: 0 叠加导致 60ch=0px 竖排换行问题
  * - 跨平台防错位：Keyboard 顶部分组、General Windows 缺失 Browser/System 时的 Files/Saving 锚点、Terminal 缺失 Three-finger swipes 锚点与远程主机 .pf-seg.tn-at 隔离
+ * - 搜索视图全量汉化：通过 :not(.sf-prefs) 隔离 omp 设置，以 .pf-part-h[data-i="0".."13"] + .pf-part-b 复用 14 页规则并汉化 .pf-found/.pf-part-h/.pf-none
  */
 
 [data-surface="plugin.zh-cn"] .sf-card, [data-surface="carly"] .sf-card { border-radius: 10px; }
@@ -54,7 +55,7 @@ button.tb-files > span.lbl { font-size: 0; &::before { content: "文件"; font-s
 
 .pf.sheet > .pf-nav:has(> .pf-groups > .pf-group > .pf-items > .nav-row.on) + .pf-scroll > .pf-doc > header.pf-head > h1.pf-title { font-size: 0; &::before { font-size: 22px; } }
 
-.pf-doc {
+.pf-doc, .pf-part-b {
   > section.pf-sec > h2.pf-sec-t::before { font-size: 12.5px; }
   > section.pf-sec > .pf-rows > .pf-row:not(.pf-key) > .pf-lbl > .t::before { font-size: 13.5px; }
   > section.pf-sec > .pf-rows > .pf-row:not(.pf-key) > .pf-lbl > .h::before { font-size: 12.5px; line-height: 1.45; max-width: 60ch; display: block; }
@@ -62,7 +63,36 @@ button.tb-files > span.lbl { font-size: 0; &::before { content: "文件"; font-s
   > section.pf-sec > .pf-fn { max-width: 66ch; > p::before { font-size: 12px; line-height: 1.5; display: block; } }
 }
 
-.pf-nav:has(> .pf-groups > .pf-group:nth-of-type(1) > .pf-items > .nav-row:nth-of-type(1).on) + .pf-scroll > .pf-doc {
+:not(.sf-prefs) > .pf > .pf-scroll > .pf-doc {
+  > .pf-head.pf-found {
+    > .pf-eyebrow { font-size: 0; &::before { content: "搜索设置"; font-size: 12px; } }
+    > .pf-title { font-size: 0; &::before { content: "搜索结果"; font-size: 20px; } }
+  }
+  > .pf-none {
+    > .t { font-size: 0; &::before { content: "未找到匹配的设置项"; font-size: 14px; font-weight: 550; } }
+    > .s { font-size: 0; &::before { content: "原生搜索仅支持英文关键词；中文搜索请打开「中文设置中心」"; font-size: 12px; } }
+  }
+  > .pf-part > .pf-part-h {
+    > .t { font-size: 0; &::before { font-size: 13px; white-space: nowrap; } }
+    &[data-i="0"] > .t::before { content: "常规"; }
+    &[data-i="1"] > .t::before { content: "智能体"; }
+    &[data-i="2"] > .t::before { content: "外观"; }
+    &[data-i="3"] > .t::before { content: "终端"; }
+    &[data-i="4"] > .t::before { content: "命令镜头"; }
+    &[data-i="5"] > .t::before { content: "数据库"; }
+    &[data-i="6"] > .t::before { content: "笔记本"; }
+    &[data-i="7"] > .t::before { content: "Carly 助手"; }
+    &[data-i="8"] > .t::before { content: "快捷键"; }
+    &[data-i="9"] > .t::before { content: "Git"; }
+    &[data-i="10"] > .t::before { content: "插件"; }
+    &[data-i="11"] > .t::before { content: "会话"; }
+    &[data-i="12"] > .t::before { content: "主机"; }
+    &[data-i="13"] > .t::before { content: "高级"; }
+  }
+}
+
+.pf-nav:has(> .pf-groups > .pf-group:nth-of-type(1) > .pf-items > .nav-row:nth-of-type(1).on) + .pf-scroll > .pf-doc,
+:not(.sf-prefs) > .pf > .pf-scroll > .pf-doc > .pf-part > .pf-part-h[data-i="0"] + .pf-part-b {
   > header.pf-head > h1.pf-title::before { content: "常规"; }
   > section.pf-sec:nth-of-type(1) {
     > h2.pf-sec-t { font-size: 0; max-width: none; &::before { content: "标签与分屏"; } }
@@ -244,7 +274,8 @@ button.tb-files > span.lbl { font-size: 0; &::before { content: "文件"; font-s
   }
 }
 
-.pf-nav:has(> .pf-groups > .pf-group:nth-of-type(1) > .pf-items > .nav-row:nth-of-type(2).on) + .pf-scroll > .pf-doc {
+.pf-nav:has(> .pf-groups > .pf-group:nth-of-type(1) > .pf-items > .nav-row:nth-of-type(2).on) + .pf-scroll > .pf-doc,
+:not(.sf-prefs) > .pf > .pf-scroll > .pf-doc > .pf-part > .pf-part-h[data-i="1"] + .pf-part-b {
   > header.pf-head > h1.pf-title::before { content: "智能体"; }
   > section.pf-sec:nth-of-type(1) {
     > h2.pf-sec-t { font-size: 0; max-width: none; &::before { content: "默认配置"; } }
@@ -353,7 +384,8 @@ button.tb-files > span.lbl { font-size: 0; &::before { content: "文件"; font-s
   }
 }
 
-.pf-nav:has(> .pf-groups > .pf-group:nth-of-type(1) > .pf-items > .nav-row:nth-of-type(3).on) + .pf-scroll > .pf-doc {
+.pf-nav:has(> .pf-groups > .pf-group:nth-of-type(1) > .pf-items > .nav-row:nth-of-type(3).on) + .pf-scroll > .pf-doc,
+:not(.sf-prefs) > .pf > .pf-scroll > .pf-doc > .pf-part > .pf-part-h[data-i="2"] + .pf-part-b {
   > header.pf-head > h1.pf-title::before { content: "外观"; }
   > section.pf-sec:nth-of-type(1) {
     > h2.pf-sec-t { font-size: 0; max-width: none; &::before { content: "配色主题"; } }
@@ -676,7 +708,8 @@ button.tb-files > span.lbl { font-size: 0; &::before { content: "文件"; font-s
   }
 }
 
-.pf-nav:has(> .pf-groups > .pf-group:nth-of-type(1) > .pf-items > .nav-row:nth-of-type(4).on) + .pf-scroll > .pf-doc {
+.pf-nav:has(> .pf-groups > .pf-group:nth-of-type(1) > .pf-items > .nav-row:nth-of-type(4).on) + .pf-scroll > .pf-doc,
+:not(.sf-prefs) > .pf > .pf-scroll > .pf-doc > .pf-part > .pf-part-h[data-i="3"] + .pf-part-b {
   > header.pf-head > h1.pf-title::before { content: "终端"; }
   > section.pf-sec:nth-of-type(1) {
     > h2.pf-sec-t { font-size: 0; max-width: none; &::before { content: "滚动与历史"; } }
@@ -859,7 +892,8 @@ button.tb-files > span.lbl { font-size: 0; &::before { content: "文件"; font-s
   }
 }
 
-.pf-nav:has(> .pf-groups > .pf-group:nth-of-type(1) > .pf-items > .nav-row:nth-of-type(5).on) + .pf-scroll > .pf-doc {
+.pf-nav:has(> .pf-groups > .pf-group:nth-of-type(1) > .pf-items > .nav-row:nth-of-type(5).on) + .pf-scroll > .pf-doc,
+:not(.sf-prefs) > .pf > .pf-scroll > .pf-doc > .pf-part > .pf-part-h[data-i="4"] + .pf-part-b {
   > header.pf-head > h1.pf-title::before { content: "命令镜头"; }
   > section.pf-sec:nth-of-type(1) {
     > h2.pf-sec-t { font-size: 0; max-width: none; &::before { content: "Git 状态与操作"; } }
@@ -1121,7 +1155,8 @@ button.tb-files > span.lbl { font-size: 0; &::before { content: "文件"; font-s
   }
 }
 
-.pf-nav:has(> .pf-groups > .pf-group:nth-of-type(1) > .pf-items > .nav-row:nth-of-type(6).on) + .pf-scroll > .pf-doc {
+.pf-nav:has(> .pf-groups > .pf-group:nth-of-type(1) > .pf-items > .nav-row:nth-of-type(6).on) + .pf-scroll > .pf-doc,
+:not(.sf-prefs) > .pf > .pf-scroll > .pf-doc > .pf-part > .pf-part-h[data-i="5"] + .pf-part-b {
   > header.pf-head > h1.pf-title::before { content: "数据库"; }
   > section.pf-sec:nth-of-type(1) {
     > h2.pf-sec-t { font-size: 0; max-width: none; &::before { content: "常规"; } }
@@ -1379,7 +1414,8 @@ button.tb-files > span.lbl { font-size: 0; &::before { content: "文件"; font-s
   }
 }
 
-.pf-nav:has(> .pf-groups > .pf-group:nth-of-type(1) > .pf-items > .nav-row:nth-of-type(7).on) + .pf-scroll > .pf-doc {
+.pf-nav:has(> .pf-groups > .pf-group:nth-of-type(1) > .pf-items > .nav-row:nth-of-type(7).on) + .pf-scroll > .pf-doc,
+:not(.sf-prefs) > .pf > .pf-scroll > .pf-doc > .pf-part > .pf-part-h[data-i="6"] + .pf-part-b {
   > header.pf-head > h1.pf-title::before { content: "笔记本"; }
   > section.pf-sec:nth-of-type(1) {
     > h2.pf-sec-t { font-size: 0; max-width: none; &::before { content: "内核"; } }
@@ -1452,7 +1488,8 @@ button.tb-files > span.lbl { font-size: 0; &::before { content: "文件"; font-s
   }
 }
 
-.pf-nav:has(> .pf-groups > .pf-group:nth-of-type(1) > .pf-items > .nav-row:nth-of-type(8).on) + .pf-scroll > .pf-doc {
+.pf-nav:has(> .pf-groups > .pf-group:nth-of-type(1) > .pf-items > .nav-row:nth-of-type(8).on) + .pf-scroll > .pf-doc,
+:not(.sf-prefs) > .pf > .pf-scroll > .pf-doc > .pf-part > .pf-part-h[data-i="7"] + .pf-part-b {
   > header.pf-head > h1.pf-title::before { content: "Carly 助手"; }
   > section.pf-sec:nth-of-type(1) {
     > h2.pf-sec-t { font-size: 0; max-width: none; &::before { content: "智能体"; } }
@@ -1490,7 +1527,8 @@ button.tb-files > span.lbl { font-size: 0; &::before { content: "文件"; font-s
   }
 }
 
-.pf-nav:has(> .pf-groups > .pf-group:nth-of-type(1) > .pf-items > .nav-row:nth-of-type(9).on) + .pf-scroll > .pf-doc {
+.pf-nav:has(> .pf-groups > .pf-group:nth-of-type(1) > .pf-items > .nav-row:nth-of-type(9).on) + .pf-scroll > .pf-doc,
+:not(.sf-prefs) > .pf > .pf-scroll > .pf-doc > .pf-part > .pf-part-h[data-i="8"] + .pf-part-b {
   > header.pf-head > h1.pf-title::before { content: "快捷键"; }
   .tn-pf-hint { font-size: 0; max-width: none; &::before { content: "将鼠标悬停在下方任意命令上：点击 + 录制快捷键，点击按键上的 × 移除绑定；连续按键可组成按键序列，单独轻按修饰键（如双击 Ctrl / ⌘）也可绑定。"; font-size: 12px; line-height: 16px; display: block; } }
   > section.pf-sec:has(.pf-row:first-of-type .pf-seg:not(.tn-at) > button:nth-of-type(5)):has(.pf-row:nth-of-type(2) .pf-sw) {
@@ -1606,7 +1644,8 @@ button.tb-files > span.lbl { font-size: 0; &::before { content: "文件"; font-s
   }
 }
 
-.pf-nav:has(> .pf-groups > .pf-group:nth-of-type(1) > .pf-items > .nav-row:nth-of-type(10).on) + .pf-scroll > .pf-doc {
+.pf-nav:has(> .pf-groups > .pf-group:nth-of-type(1) > .pf-items > .nav-row:nth-of-type(10).on) + .pf-scroll > .pf-doc,
+:not(.sf-prefs) > .pf > .pf-scroll > .pf-doc > .pf-part > .pf-part-h[data-i="9"] + .pf-part-b {
   > header.pf-head > h1.pf-title::before { content: "Git"; }
   > section.pf-sec:nth-of-type(1) {
     > h2.pf-sec-t { font-size: 0; max-width: none; &::before { content: "拉取同步"; } }
@@ -1815,7 +1854,8 @@ button.tb-files > span.lbl { font-size: 0; &::before { content: "文件"; font-s
   }
 }
 
-.pf-nav:has(> .pf-groups > .pf-group:nth-of-type(1) > .pf-items > .nav-row:nth-of-type(11).on) + .pf-scroll > .pf-doc {
+.pf-nav:has(> .pf-groups > .pf-group:nth-of-type(1) > .pf-items > .nav-row:nth-of-type(11).on) + .pf-scroll > .pf-doc,
+:not(.sf-prefs) > .pf > .pf-scroll > .pf-doc > .pf-part > .pf-part-h[data-i="10"] + .pf-part-b {
   > header.pf-head > h1.pf-title::before { content: "插件"; }
   > section.pf-sec:first-of-type {
     > h2.pf-sec-t { font-size: 0; max-width: none; &::before { content: "插件管理"; } }
@@ -1838,7 +1878,8 @@ button.tb-files > span.lbl { font-size: 0; &::before { content: "文件"; font-s
   }
 }
 
-.pf-nav:has(> .pf-groups > .pf-group:nth-of-type(2) > .pf-items > .nav-row:nth-of-type(1).on) + .pf-scroll > .pf-doc {
+.pf-nav:has(> .pf-groups > .pf-group:nth-of-type(2) > .pf-items > .nav-row:nth-of-type(1).on) + .pf-scroll > .pf-doc,
+:not(.sf-prefs) > .pf > .pf-scroll > .pf-doc > .pf-part > .pf-part-h[data-i="11"] + .pf-part-b {
   > header.pf-head > h1.pf-title::before { content: "会话"; }
   > section.pf-sec:nth-of-type(1) {
     > h2.pf-sec-t { font-size: 0; max-width: none; &::before { content: "后台守护进程"; } }
@@ -1895,7 +1936,8 @@ button.tb-files > span.lbl { font-size: 0; &::before { content: "文件"; font-s
   }
 }
 
-.pf-nav:has(> .pf-groups > .pf-group:nth-of-type(2) > .pf-items > .nav-row:nth-of-type(2).on) + .pf-scroll > .pf-doc {
+.pf-nav:has(> .pf-groups > .pf-group:nth-of-type(2) > .pf-items > .nav-row:nth-of-type(2).on) + .pf-scroll > .pf-doc,
+:not(.sf-prefs) > .pf > .pf-scroll > .pf-doc > .pf-part > .pf-part-h[data-i="12"] + .pf-part-b {
   > header.pf-head > h1.pf-title::before { content: "主机"; }
   > section.pf-sec:nth-of-type(1) {
     > h2.pf-sec-t { font-size: 0; max-width: none; &::before { content: "会话共享"; } }
@@ -1960,7 +2002,8 @@ button.tb-files > span.lbl { font-size: 0; &::before { content: "文件"; font-s
   }
 }
 
-.pf-nav:has(> .pf-groups > .pf-group:nth-of-type(2) > .pf-items > .nav-row:nth-of-type(3).on) + .pf-scroll > .pf-doc {
+.pf-nav:has(> .pf-groups > .pf-group:nth-of-type(2) > .pf-items > .nav-row:nth-of-type(3).on) + .pf-scroll > .pf-doc,
+:not(.sf-prefs) > .pf > .pf-scroll > .pf-doc > .pf-part > .pf-part-h[data-i="13"] + .pf-part-b {
   > header.pf-head > h1.pf-title::before { content: "高级"; }
   > section.pf-sec:nth-of-type(1) {
     > h2.pf-sec-t { font-size: 0; max-width: none; &::before { content: "图形渲染"; } }
