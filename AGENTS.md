@@ -15,9 +15,9 @@
 
 ## 本机 Tern 环境信息
 
-- **安装路径**：`D:\TERN\Tern\tern.exe`
+- **可执行文件**：`<Tern 安装目录>\tern.exe`（可按本机实际安装路径调整）
   - 后续 Tern 版本升级时，可通过该可执行文件或其内置资源/运行时提取最新设置项列表、内置动作列表及设置面板 DOM 结构，用于对齐 `i18n_settings.luau`、`i18n_actions.luau` 和 `style.css`。
-- **用户配置目录**：`C:\Users\yinan\AppData\Roaming\Tern\`（`settings.json` 及 `plugins\zh-cn` 热链接）。
+- **用户配置目录**：Windows 为 `%APPDATA%\Tern\`（存放 `settings.json` 及 `plugins\zh-cn` 热链接）。
 - **同步上游参考**：原仓库 remote 名为 `upstream`，可按需 `git fetch upstream` 比对上游更新。
 
 ## 修改 `style.css` 的防错位原则
