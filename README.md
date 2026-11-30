@@ -1,4 +1,4 @@
-# Tern 简体中文增强插件 (`tern-cn` / `zh-cn`)
+# Tern 简体中文增强插件 (`tern-cn`)
 
 [Tern](https://stencil.so/tern) 简体中文汉化与交互增强插件（`v0.5.0`，完整适配 **Tern 0.9.39+**），基于上游开源项目 [maosasagawa/tern-chinese-plugin](https://github.com/maosasagawa/tern-chinese-plugin) 深度定制维护。
 
@@ -50,12 +50,13 @@
 tern plugin install github.com/yinan-yinan/tern-cn
 tern plugin reload
 
-# 如果之前已安装过原版 zh-cn 或需要更新到最新版，加 --force 覆盖安装
+# 更新到最新版（覆盖已安装的 tern-cn）
 tern plugin install github.com/yinan-yinan/tern-cn --force
 tern plugin reload
 ```
 
-> 如需检查插件是否加载正常，可运行 `tern plugin list`，看到 `zh-cn ... ready` 即表示安装成功。
+> - 如需检查插件是否加载正常，可运行 `tern plugin list`，看到 `tern-cn ... ready` 即表示安装成功。
+> - 如果此前安装过原版插件（ID 为 `zh-cn`），建议先运行 `tern plugin remove zh-cn` 或在设置中禁用原版，以免命令面板出现重复中文命令。
 
 ### 方式二：在 Tern 图形界面中安装
 
@@ -68,7 +69,7 @@ github.com/yinan-yinan/tern-cn
 ### 卸载
 
 ```bash
-tern plugin remove zh-cn
+tern plugin remove tern-cn
 ```
 
 ---

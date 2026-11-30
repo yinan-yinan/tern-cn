@@ -6,11 +6,11 @@
  * - 搜索视图全量汉化：通过 :not(.sf-prefs) 隔离 omp 设置，以 .pf-part-h[data-i="0".."13"] + .pf-part-b 复用 14 页规则并汉化 .pf-found/.pf-part-h/.pf-none
  */
 
-[data-surface="plugin.zh-cn"] .sf-card, [data-surface="carly"] .sf-card { border-radius: 10px; }
+[data-surface="plugin.tern-cn"] .sf-card, [data-surface="carly"] .sf-card { border-radius: 10px; }
 .zh-cn-muted { color: var(--t3); }
 
-/* 中文设置中心专属双栏原生风格样式（严格隔离于 zh-cn 画布，不影响原生设置与 omp 设置） */
-.sf-main:is([data-surface="plugin.zh-cn"], [data-surface="plugin.tern.canvas"]):has(.zhcn-app) {
+/* 中文设置中心专属双栏原生风格样式（严格隔离于 tern-cn 画布，不影响原生设置与 omp 设置） */
+.sf-main:is([data-surface="plugin.tern-cn"], [data-surface="plugin.tern.canvas"]):has(.zhcn-app) {
   gap: 0;
   padding: 0;
   overflow: hidden;

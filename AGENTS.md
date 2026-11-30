@@ -1,4 +1,4 @@
-# AGENTS.md — Tern 简体中文插件维护指南 (`zh-cn`)
+# AGENTS.md — Tern 简体中文插件维护指南 (`tern-cn`)
 
 本仓库是个人维护的 Tern 简体中文汉化插件（基于上游 `upstream`: `maosasagawa/tern-chinese-plugin`），已通过热链接挂载到本机 Tern 插件目录。
 
@@ -6,7 +6,7 @@
 
 | 文件 | 职责 |
 | :--- | :--- |
-| `plugin.toml` | 插件元数据清单（`id = "zh-cn"`、版本号、描述），声明入口脚本 `window = "window.luau"` 与样式 `styles = ["style.css"]`。 |
+| `plugin.toml` | 插件元数据清单（`id = "tern-cn"`、版本号、描述），声明入口脚本 `window = "window.luau"` 与样式 `styles = ["style.css"]`。 |
 | `window.luau` | 窗口级 Luau 主入口：加载词典模块；构建交互式「中文设置中心」与「快捷键管理」Canvas 面板（含分类导航、搜索、分页、延迟预热 `cx.settings:describe` 缓存、实时写入 `settings.json`）；注册「中文菜单」快捷命令与全部内置动作的中文命令面板入口；通过 `tern.override("preferences", ...)` 实现可选接管 `Ctrl+,`。 |
 | `i18n_actions.luau` | 内置动作汉化词典：定义 `M.groups`（9 个功能分组）、`M.actions`（内置 action ID → 分组与中文译名）、`M.palette_commands`（高频命令面板条目）及 `M.get_action_info()` 回退查询。 |
 | `i18n_settings.luau` | 设置项汉化词典：定义 `M.categories`（12 个设置分类）、`M.common_enums`（通用枚举值译名）、`M.items`（设置键 → 分类、中文标题、说明与专属 `enums`），以及 `M.get_meta()`（按前缀自动归类未收录键）和 `M.format_enum()`。 |
@@ -17,7 +17,7 @@
 
 - **可执行文件**：`<Tern 安装目录>\tern.exe`（可按本机实际安装路径调整）
   - 后续 Tern 版本升级时，可通过该可执行文件或其内置资源/运行时提取最新设置项列表、内置动作列表及设置面板 DOM 结构，用于对齐 `i18n_settings.luau`、`i18n_actions.luau` 和 `style.css`。
-- **用户配置目录**：Windows 为 `%APPDATA%\Tern\`（存放 `settings.json` 及 `plugins\zh-cn` 热链接）。
+- **用户配置目录**：Windows 为 `%APPDATA%\Tern\`（存放 `settings.json` 及 `plugins\tern-cn` 热链接）。
 - **同步上游参考**：原仓库 remote 名为 `upstream`，可按需 `git fetch upstream` 比对上游更新。
 
 ## 修改 `style.css` 的防错位原则
@@ -40,7 +40,7 @@
 
 - **每次修改代码或样式后，必须执行以下命令验证零错误**：
   ```powershell
-  tern plugin reload zh-cn
+  tern plugin reload tern-cn
   ```
-- 必要时执行 `tern plugin list` 确认 `zh-cn` 处于 `ready` 状态且无加载报错。
+- 必要时执行 `tern plugin list` 确认 `tern-cn` 处于 `ready` 状态且无加载报错。
 - 若 Tern 升级后插件 API 有变动，重新运行 `tern plugin types .` 刷新本地 `tern.d.luau`。
