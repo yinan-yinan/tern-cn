@@ -1,6 +1,16 @@
 # Tern 简体中文增强插件 (`tern-cn`)
 
-[Tern](https://stencil.so/tern) 简体中文汉化与交互增强插件（`v0.6.0`，完整适配 **Tern 0.9.39+**），基于上游开源项目 [maosasagawa/tern-chinese-plugin](https://github.com/maosasagawa/tern-chinese-plugin) 深度定制维护。
+> [!IMPORTANT]
+> **项目已停止更新并归档（Final Release: `v0.6.0`）**
+>
+> - **停更原因**：Tern 官方已于 **`v0.9.40`**（2026-11-30）正式原生内置 43 种界面语言（含简体中文，位于 `Settings › General › Language`，即时切换无需重启），同时原生设置新增了 `Files & Editor` 页面与口语化搜索，继续通过 CSS 覆盖维护汉化已无必要且会在 `0.9.40+` 产生布局冲突。本项目以 `v0.6.0` 作为最终归档版本，**正式停止更新与维护**。
+> - **兼容范围**：仅适配 **Tern `0.9.33 – 0.9.39`**。
+> - **升级到 Tern `0.9.40+` 的迁移与卸载指引**：请直接在 `Settings › General › Language` 中切换为官方简体中文，并卸载本插件以避免旧版 `style.css` 与官方中文及新布局重叠错位：
+>   - 普通安装用户：`tern plugin remove tern-cn`
+>   - 本地开发链接用户：`tern plugin unlink tern-cn`
+> - **旧版用户**：仍停留在 **Tern `0.9.33 – 0.9.39`** 的用户可继续使用最终归档版本 `v0.6.0`。
+
+[Tern](https://stencil.so/tern) 简体中文汉化与交互增强插件（最终归档版 `v0.6.0`，仅适配 **Tern 0.9.33 – 0.9.39**），基于上游开源项目 [maosasagawa/tern-chinese-plugin](https://github.com/maosasagawa/tern-chinese-plugin) 深度定制维护。
 
 在保留**原生设置弹窗 14 页、原生搜索视图、命令面板与标签栏全量汉化**的基础上，彻底重构了独立的**「中文设置中心」**——采用仿 Tern 原生左右双栏设计，以独立全宽标签页稳定打开，支持**中英文多关键词与同义词模糊搜索**，将开关、短枚举、多项枚举/主题与数值/百分比设置全部升级为**行内直接操作**，并内置**已安装 Tern 插件自动检查更新与选择性更新**（防 GitHub API 限流、支持自定义代理并保护本地开发链接）。
 
@@ -73,7 +83,11 @@ github.com/yinan-yinan/tern-cn
 ### 卸载
 
 ```bash
+# 普通安装用户卸载
 tern plugin remove tern-cn
+
+# 本地开发链接用户解除挂载
+tern plugin unlink tern-cn
 ```
 
 ---

@@ -1,5 +1,8 @@
 # AGENTS.md — Tern 简体中文插件维护指南 (`tern-cn`)
 
+> [!IMPORTANT]
+> **归档说明**：本项目已随 Tern `v0.9.40` 原生内置 43 种界面语言（含简体中文）正式停止更新并归档（最终版本 `v0.6.0`，仅适配 Tern `0.9.33 – 0.9.39`），不再跟进 Tern `0.9.40+` 的设置项、动作列表与 DOM 布局变更。
+
 本仓库是个人维护的 Tern 简体中文汉化插件（基于上游 `upstream`: `maosasagawa/tern-chinese-plugin`），已通过热链接挂载到本机 Tern 插件目录。
 
 ## 核心文件职责
